@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="WindowHandler.csproj" />
+  <Project Path="WindowHandler.Tests/WindowHandler.Tests.csproj" />
+</Solution>

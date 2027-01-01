@@ -1,0 +1,15 @@
+[
+  {
+    "classRegex": "^(?:CabinetWClass|CASCADIA_HOSTING_WINDOW_CLASS|ConsoleWindowClass|mintty|PuTTY)$",
+    "actions": [
+      "NumpadCtrl5"
+    ]
+  },
+  {
+    "title": "Gemini",
+    "class": "Chrome_WidgetWin_1",
+    "actions": [
+      "NumpadCtrlDiv"
+    ]
+  }
+]

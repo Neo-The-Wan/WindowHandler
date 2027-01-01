@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>WindowHandler.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Company>Neo-The-Wan</Company>
+    <Copyright>Copyright (c) 2027 Neo-The-Wan</Copyright>
+    <DefaultItemExcludes>$(DefaultItemExcludes);WindowHandler.Tests\**</DefaultItemExcludes>
+
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WindowHandler.Tests" />
+    <None Update="WindowHandler.json" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <Target Name="AutoPublishOnReleaseBuild"
+          AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Release' And '$(_IsPublishing)' != 'true' And '$(_IsAutoPublishing)' != 'true' And '$(DeployOnBuild)' != 'true' And '$(_SkipAutoPublish)' != 'true'">
+    <PropertyGroup>
+      <_DefaultOutDir>$([MSBuild]::EnsureTrailingSlash($([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', 'bin\$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)'))))</_DefaultOutDir>
+      <_CurrentOutDir Condition="'$(OutDir)' != ''">$([MSBuild]::EnsureTrailingSlash($([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(OutDir)'))))</_CurrentOutDir>
+      <_AutoPublishDir>$(MSBuildProjectDirectory)\bin\$(Configuration)\$(TargetFramework)\publish\</_AutoPublishDir>
+      <_AutoPublishDir Condition="'$(_CurrentOutDir)' != '' And '$(_CurrentOutDir)' != '$(_DefaultOutDir)'">$(_CurrentOutDir)publish\</_AutoPublishDir>
+      <_AutoPublishOutDirProp Condition="'$(_CurrentOutDir)' != '' And '$(_CurrentOutDir)' != '$(_DefaultOutDir)'">;OutDir=$(_CurrentOutDir)</_AutoPublishOutDirProp>
+    </PropertyGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)"
+             Targets="Publish"
+             Properties="Configuration=$(Configuration);Platform=$(Platform);RuntimeIdentifier=$(RuntimeIdentifier);PublishDir=$(_AutoPublishDir)$(_AutoPublishOutDirProp);NoBuild=true;_IsAutoPublishing=true" />
+  </Target>
+
+</Project>
